@@ -1,7 +1,7 @@
 use std::fs;
 
 fn main() {
-    let contents = fs::read_to_string("../files/test.c");
+    let contents = fs::read_to_string("./files/test.c");
     match contents {
         Err(err) => println!("Error: {}", err),
         Ok(contents) => {
@@ -12,6 +12,4 @@ fn main() {
             }
         }
     };
-
-    println!("Hello, world!");
 }

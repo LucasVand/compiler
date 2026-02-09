@@ -4,8 +4,8 @@ use crate::token::{token_info::TokenInfo, token_type::TokenType};
 
 #[derive(Clone, Debug)]
 pub struct Token {
-    info: TokenInfo,
     token: TokenType,
+    info: TokenInfo,
 }
 
 impl Token {

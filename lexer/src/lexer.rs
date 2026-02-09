@@ -17,8 +17,8 @@ impl Lexer {
     const TOKENIZE_FUNCTIONS: [fn(&mut TokenStream) -> Option<Token>; 4] = [
         literals::tokenize,
         keywords::tokenize,
-        identifiers::tokenize,
         single_char::tokenize,
+        identifiers::tokenize,
     ];
     pub fn lex(contents: String) -> Vec<Token> {
         let mut tokens = Vec::new();

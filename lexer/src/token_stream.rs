@@ -8,7 +8,7 @@ pub struct TokenStream {
     pub idx: Position,
     pub start_idx: Position,
     chars: Peekable<vec::IntoIter<char>>,
-    pub token: Option<String>,
+    token: Option<String>,
     pub line: usize,
 }
 impl TokenStream {
@@ -49,7 +49,7 @@ impl TokenStream {
                 lexer_class: class.to_string(),
                 parser_class: "".to_string(),
             };
-            return Some((token, info));
+            return Some((token.trim().to_string(), info));
         }
         return None;
     }
@@ -57,7 +57,10 @@ impl TokenStream {
         return self.token.is_some();
     }
     pub fn token(&self) -> Option<&str> {
-        self.token.as_deref()
+        match &self.token {
+            Some(token) => Some(token.trim()),
+            None => None,
+        }
     }
     pub fn peek_token(&mut self) -> Option<String> {
         if let Some(mut copy_str) = self.token.to_owned() {

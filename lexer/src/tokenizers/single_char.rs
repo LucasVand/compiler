@@ -6,8 +6,8 @@ use crate::{
 const SINGLE_CHARS: [(&str, TokenType); 13] = [
     ("(", TokenType::LPara),
     (")", TokenType::RPara),
-    ("[", TokenType::LBrack),
-    ("]", TokenType::RBrack),
+    ("{", TokenType::LBrack),
+    ("}", TokenType::RBrack),
     (";", TokenType::Semicolon),
     ("\'", TokenType::SingleQuote),
     ("\"", TokenType::DoubleQuote),

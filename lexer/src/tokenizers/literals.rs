@@ -1,4 +1,5 @@
-use std::sync::LazyLock;
+use core::str;
+use std::{sync::LazyLock, usize};
 
 use regex::Regex;
 
@@ -18,7 +19,7 @@ const BIN_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     return Regex::new(r"^0[bB][0-9]+$").unwrap();
 });
 const CHAR_REGEX: LazyLock<Regex> = LazyLock::new(|| {
-    return Regex::new(r"^'[^]'$").unwrap();
+    return Regex::new(r"^'.'$").unwrap();
 });
 const STRING_REGEX: LazyLock<Regex> = LazyLock::new(|| {
     return Regex::new(r#"^".*"$"#).unwrap();
@@ -37,7 +38,7 @@ pub fn tokenize(stream: &mut TokenStream) -> Option<Token> {
 }
 
 fn create_token(stream: &mut TokenStream) -> Option<Token> {
-    if let Some(token) = &stream.token {
+    if let Some(token) = stream.token() {
         if STRING_REGEX.is_match(token) {
             // string
             if let Some((token, info)) = stream.take("literal.string") {
@@ -53,24 +54,15 @@ fn create_token(stream: &mut TokenStream) -> Option<Token> {
         } else if BIN_REGEX.is_match(token) {
             // bin
             if let Some((token, info)) = stream.take("literal.bin") {
-                return Some(Token::new(
-                    TokenType::Bin(usize::from_str_radix(remove_prefix(&token), 2).unwrap()),
-                    info,
-                ));
+                return Some(Token::new(TokenType::Bin(number_str(&token, 2)), info));
             }
         } else if DEC_REGEX.is_match(token) {
             if let Some((token, info)) = stream.take("literal.dec") {
-                return Some(Token::new(
-                    TokenType::Bin(usize::from_str_radix(&token, 10).unwrap()),
-                    info,
-                ));
+                return Some(Token::new(TokenType::Bin(number_str(&token, 10)), info));
             }
         } else if HEX_REGEX.is_match(token) {
             if let Some((token, info)) = stream.take("literal.dec") {
-                return Some(Token::new(
-                    TokenType::Bin(usize::from_str_radix(remove_prefix(&token), 16).unwrap()),
-                    info,
-                ));
+                return Some(Token::new(TokenType::Bin(number_str(&token, 16)), info));
             }
         }
     }
@@ -87,4 +79,12 @@ fn remove_prefix(content: &str) -> &str {
         .strip_prefix("0X")
         .unwrap_or(content);
     return strip;
+}
+fn number_str(value: &str, radix: u32) -> usize {
+    let num = usize::from_str_radix(remove_prefix(value), radix);
+
+    match num {
+        Ok(num) => num,
+        Err(err) => panic!("Error: {}", err),
+    }
 }
